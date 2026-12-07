@@ -16,7 +16,7 @@ from typing import Callable
 from PIL import Image, ImageDraw
 
 from . import library, profiles, qa, routes
-from .cleanup import CleanupOptions, cleanup, load_image
+from .cleanup import CleanupOptions, cleanup
 from .sprite import parse_hex
 
 ENDPOINT = f"{routes.PIXELLAB_API}/v2/create-image-bitforge"

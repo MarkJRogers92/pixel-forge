@@ -1,9 +1,7 @@
 """Fixed local job worker. No arbitrary executable, URL, or caller filesystem path."""
 from __future__ import annotations
 
-import json
 import os
-from pathlib import Path
 import signal
 import sys
 import threading

@@ -136,7 +136,6 @@ def _axis_period(profile: np.ndarray, max_k: int) -> tuple[int, int, float]:
     are normalised against the hit rate a random edge would get, otherwise
     small periods (where every column is "near" a line) always win.
     """
-    n = len(profile)
     left = np.concatenate([[-1], profile[:-1]])
     right = np.concatenate([profile[1:], [-1]])
     peaks = np.where((profile >= left) & (profile > right), profile, 0.0)

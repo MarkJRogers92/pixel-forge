@@ -27,3 +27,16 @@ jobs:
       # Aseprite and Godot round trips skip themselves when those tools are absent.
       - name: Run tests
         run: python -m pytest -q tests -W error::DeprecationWarning
+
+  ruff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Lint (rules in ruff.toml)
+        run: |
+          python -m pip install ruff==0.17.6
+          ruff check .

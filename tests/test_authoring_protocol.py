@@ -1,6 +1,5 @@
 """Real MCP client/server protocol test against an isolated fixture library."""
 import asyncio
-import copy
 import json
 import sys
 from pathlib import Path
@@ -8,10 +7,10 @@ from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-from test_authoring import author, crate_request
+from test_authoring import author, crate_request  # noqa: F401 (pytest fixture)
 
 
-def test_protocol_create_edit_preview_and_rollback(author):
+def test_protocol_create_edit_preview_and_rollback(author):  # noqa: F811
     root = Path(__file__).resolve().parents[1]
     # Fixed test-only bootstrap; production exposes no configurable root argument.
     bootstrap = "\n".join([

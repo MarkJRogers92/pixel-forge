@@ -1,6 +1,5 @@
 """Animated GIF inputs retain composited canvases, frame timing and repeat policy."""
 import json
-from pathlib import Path
 
 import numpy as np
 import pytest

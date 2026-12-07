@@ -7,7 +7,6 @@ margin — are checked by loading it in the engine, and skip when godot is absen
 import json
 import shutil
 import subprocess
-from pathlib import Path
 
 import pytest
 

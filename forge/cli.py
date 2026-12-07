@@ -197,7 +197,7 @@ def make(prompt: str, width: int | None = None, height: int | None = None, profi
     return result
 
 
-def main(argv=None):
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="forge", description="Pixel Forge")
     sub = ap.add_subparsers(dest="cmd", required=True)
 
@@ -371,6 +371,8 @@ def main(argv=None):
                     help="round the sheet up to a power of two")
     an.add_argument("--merge-duplicates", action="store_true",
                     help="store identical frames once in the sheet")
+    an.add_argument("--no-gif", action="store_true")
+    an.add_argument("--project", action="store_true", help="also save an editable .aseprite")
     nm = sub.add_parser("normalmap", help="write a normal map for a sprite (2D lighting)")
     nm.add_argument("sprite", help="sprite PNG, or a library item id")
     nm.add_argument("-o", "--out", help="output PNG (default: <sprite>_n.png)")
@@ -425,8 +427,6 @@ def main(argv=None):
     gf.add_argument("--animation", default="default", help="animation name")
     gf.add_argument("--fps", type=float, default=10.0)
     gf.add_argument("--no-loop", action="store_true")
-    an.add_argument("--no-gif", action="store_true")
-    an.add_argument("--project", action="store_true", help="also save an editable .aseprite")
 
     mf = sub.add_parser("manifest", help="build one explicit asset manifest, export it, verify the round trip")
     mf.add_argument("image", help="the canonical state image (PNG)")
@@ -457,215 +457,310 @@ def main(argv=None):
     ps = psub.add_parser("scan"); ps.add_argument("project")
     pl = psub.add_parser("learn"); pl.add_argument("project"); pl.add_argument("--id"); pl.add_argument("--name")
     pl.add_argument("--colors", type=int, default=32); pl.add_argument("--include", help="only paths containing this")
+    return ap
 
-    a = ap.parse_args(argv)
-    dump = lambda o: print(json.dumps(o, indent=1, default=str))
 
-    if a.cmd == "serve":
-        from .server import serve
-        serve(a.port)
-    elif a.cmd == "mcp":
-        from .mcp_server import main as mcp_main
-        mcp_main()
-    elif a.cmd == "mcp-readonly":
-        from .readonly_mcp import main as mcp_main
-        mcp_main()
-    elif a.cmd == "mcp-authoring":
-        from .authoring_mcp import main as mcp_main
-        mcp_main(["--enable-authoring"] if a.enable_authoring else [])
-    elif a.cmd == "mcp-workflow":
-        from .workflow_mcp import main as mcp_main
-        mcp_main((["--enable-authoring"] if a.enable_authoring else []) +
-                 (["--enable-workflow"] if a.enable_workflow else []))
-    elif a.cmd == "guide":
-        print(artist.GUIDE)
-    elif a.cmd == "profiles":
-        dump(profiles.list_profiles())
-    elif a.cmd in ("make", "generate"):
-        dump(make(a.prompt, a.width, a.height, a.profile, a.project, a.rounds, a.artist, a.model,
-                  a.start, a.out, log=lambda m: print(m, file=sys.stderr), refiner=a.refiner,
-                  polish=not a.no_polish, candidates=a.candidates, checks=a.check, refs=a.ref,
-                  routes=a.route, open_in=a.open_in, combine=not a.no_combine,
-                  aseprite_pass=_pass_spec(a)))
-    elif a.cmd == "prepare":
-        dump(prepare(a.prompt, a.width, a.height, a.profile, a.project, a.input_png,
-                     a.check, a.out, a.open_in, log=lambda m: print(m, file=sys.stderr),
-                     aseprite_pass=_pass_spec(a), reference_png=a.reference_png))
-    elif a.cmd == "pixellab-style-test":
-        profile_id = a.profile
-        if a.project:
-            profile_id = projects.get(a.project)["id"]
-        prof = profiles.load(profile_id)
-        if not prof:
-            raise SystemExit("select an existing style profile with --profile or --project")
-        result = (pixellab_style.run_trial(a.prompt, a.width, a.height, prof, a.reference, a.seed,
-                                           log=lambda m: print(m, file=sys.stderr))
-                  if a.run else
-                  pixellab_style.dry_run(a.prompt, a.width, a.height, prof, a.reference, a.seed))
-        dump(result)
-    elif a.cmd == "pixellab-style-resume":
-        dump(pixellab_style.resume_guided_trial(a.item,
-                                                log=lambda m: print(m, file=sys.stderr)))
-    elif a.cmd == "repair":
-        dump(repair(a.item, a.instructions, a.max_changed_pixels, a.out, a.open_in,
-                    log=lambda m: print(m, file=sys.stderr)))
-    elif a.cmd == "render":
-        base = Sprite.from_image(load_image(Path(a.base).read_bytes())) if a.base else None
-        res = dsl.render(json.loads(Path(a.program).read_text()), base)
-        out = Path(a.out or Path(a.program).with_suffix(".png"))
-        res.sprite.save(out)
-        if a.preview:
-            preview_image(res.sprite, 8 if max(res.sprite.width, res.sprite.height) <= 64 else 4).save(a.preview)
-        dump({"png": str(out), "errors": res.errors, "qa": qa.check(res.sprite)})
-    elif a.cmd == "cleanup":
-        prof = profiles.load(a.profile)
-        sprite, rep = cleanup(load_image(Path(a.image).read_bytes()), CleanupOptions(
-            width=a.width, height=a.height, max_colors=a.colors, palette=(prof or {}).get("palette"),
-            remove_background=a.background, detect_grid=not a.no_grid, remove_orphans=a.orphans,
-            preset=a.preset))
-        out = Path(a.out or Path(a.image).with_name(Path(a.image).stem + "_pixel.png"))
-        sprite.save(out)
-        dump({"png": str(out), "report": rep.__dict__, "qa": qa.check(sprite)})
-    elif a.cmd == "qa":
-        dump(qa.check(Sprite.from_image(load_image(Path(a.image).read_bytes()))))
-    elif a.cmd == "lint":
-        from PIL import Image
-        dump(lint.lint_image(Image.open(a.image)))
-    elif a.cmd == "normalmap":
-        from . import normalmap
-        src = _sprite_source(a.sprite)
-        out = a.out or str(Path(src).with_name(Path(src).stem + "_n.png"))
-        dump({"normal": normalmap.save_normal_map(
-            src, out, height_source="luma" if a.luma else "alpha", blur=a.blur,
-            invert_y=a.invert_y, transparent_background=a.transparent,
-            rim=a.rim, contour=a.contour, detail=a.detail), "source": str(src)})
-    elif a.cmd == "lit":
-        src = _sprite_source(a.sprite)
-        normal = _sprite_source(a.normal) if a.normal else Path(src).with_name(
-            Path(src).stem + "_n.png")
-        if not Path(normal).exists():
-            raise SystemExit(f"no normal map at {normal}; run `forge normalmap {a.sprite}` first")
-        common = {"height": a.height, "color": a.color, "brightness": a.brightness,
-                  "ambient": a.ambient}
-        if a.gif:
-            result = lighting.lit_animation(src, normal, a.gif, frames=a.frames, fps=12.0,
-                                            radius=a.radius, turns=a.turns, **common)
-            dump(result)
-        else:
-            out = a.out or str(Path(src).with_name(Path(src).stem + "_lit.png"))
-            dump(lighting.lit_sprite(src, normal, out, light=tuple(a.light), engine=a.engine,
-                                     **common))
-    elif a.cmd == "collide":
-        src = _sprite_source(a.sprite)
-        out = a.out or (str(Path(src).with_name(Path(src).stem + "_shapes.json"))
-                        if not a.tscn else None)
-        dump(collision.save_collision(
-            src, out, tscn=a.tscn, name=a.name, tolerance=a.tolerance,
-            alpha_threshold=a.alpha_threshold, max_vertices=a.max_vertices))
-    elif a.cmd == "godot-frames":
-        from . import godot
-        dump(godot.sprite_frames_tres(a.atlas, a.texture, a.out, animation=a.animation,
-                                      fps=a.fps, loop=not a.no_loop))
-    elif a.cmd == "open":
-        dump(editors.open_item(a.item, a.editor))
-    elif a.cmd == "from-aseprite":
-        dump(editors.import_from_aseprite(Path(a.document), a.out, polish=a.polish, name=a.name))
-    elif a.cmd in ("dither", "quantize", "blend"):
-        load = lambda p: Sprite.from_image(load_image(Path(p).read_bytes()))
-        if a.cmd == "dither":
-            palette = [c.strip() for c in a.palette.split(",") if c.strip()] if a.palette else None
-            if palette is None and a.profile:
-                palette = list((profiles.load(a.profile) or {}).get("palette", {}).values()) or None
-            sprite, src = aseprite_ops.dither(load(a.image), a.algo, palette=palette, matrix=a.matrix), a.image
-        elif a.cmd == "quantize":
-            sprite, src = aseprite_ops.quantize(load(a.image), a.colors, dither=a.dither), a.image
-        else:
-            sprite, src = aseprite_ops.blend(load(a.base), load(a.top), a.mode, a.opacity), a.base
-        out = Path(a.out) if a.out else Path(src).with_name(Path(src).stem + f"-{a.cmd}.png")
-        sprite.save(out)
-        dump({"png": str(out), "size": [sprite.width, sprite.height], "qa": qa.check(sprite)})
-    elif a.cmd == "clip":
-        palette = [c.strip() for c in a.palette.split(",")] if a.palette is not None else None
-        try:
-            dump(clip.import_clip(a.frames, a.out, width=a.width, height=a.height,
-                                  fps=a.fps, loop=a.loop, tag=a.tag, palette=palette, profile=a.profile))
-        except (ValueError, OSError) as exc:
-            raise SystemExit(str(exc)) from exc
-    elif a.cmd in ("gif-import", "gif-generate"):
-        from .gif_clip import import_gif
-        from .gif_workflow import generate_clip
-        palette = [c.strip() for c in a.palette.split(",")] if a.palette is not None else None
-        options = dict(width=a.width, height=a.height, palette=palette, profile=a.profile,
-                       tag=a.tag, save_project=a.save_project)
-        try:
-            if a.cmd == "gif-import":
-                result = import_gif(a.source, a.out, default_duration_ms=a.default_duration_ms,
-                    background_color=a.background_color, background_tolerance=a.background_tolerance,
-                    colors=a.colors, **options)
-            else:
-                result = generate_clip(a.prompt, a.out, execute_paid=a.execute_paid, model=a.model,
-                    frame_count=a.frame_count, frame_duration_ms=a.frame_duration_ms,
-                    size=a.size, reference=a.reference, **options)
-            dump(result)
-        except (ValueError, OSError, RuntimeError) as exc:
-            raise SystemExit(str(exc)) from exc
-    elif a.cmd == "animate":
-        if a.program:
-            if a.frames or a.library or a.steps:
-                raise SystemExit("animate --program cannot be combined with PNG, --library, or --steps frames")
-            try:
-                program = json.loads(Path(a.program).read_text())
-                if a.base and (not isinstance(program, dict) or program.get("base") != "current"):
-                    raise ValueError("--base requires the program to set base to 'current'")
-                base = None
-                if a.base:
-                    base_image = load_image(Path(a.base).read_bytes())
-                    if any(base_image.getchannel("A").histogram()[1:255]):
-                        raise ValueError("--base PNG must use binary alpha (only 0 or 255)")
-                    base = Sprite.from_image(base_image)
-                frames = animation.render_frames(program, base)
-            except (OSError, ValueError) as e:
-                raise SystemExit(f"animate --program: {e}") from e
-        else:
-            if a.base:
-                raise SystemExit("animate --base requires --program")
-            frames = [Sprite.from_image(load_image(Path(p).read_bytes())) for p in a.frames]
-            for item in a.library:
-                frames.append(Sprite.from_image(load_image(library.item_path(item).read_bytes())))
-            for item in a.steps:
-                work = library.item_path(item).parent / "work"
-                steps = sorted(work.glob("step_*.png"),
-                               key=lambda p: int("".join(ch for ch in p.stem if ch.isdigit()) or 0))
-                frames += [Sprite.from_image(load_image(p.read_bytes())) for p in steps]
-            if not frames:
-                raise SystemExit("animate needs frames: pass PNG paths, --library IDs and/or --steps IDs")
-        dump(animation.animate(frames, a.out, tag=a.tag, fps=a.fps, loop=a.loop,
-                               sheet_type=a.sheet_type, data_format=a.data_format, game=a.game,
-                               trim=a.trim, extrude=a.extrude,
-                               shape_padding=a.shape_padding, border_padding=a.border_padding,
-                               inner_padding=a.inner_padding, power_of_two=a.power_of_two,
-                               merge_duplicates=a.merge_duplicates,
-                               gif_name=None if a.no_gif else "animation.gif",
-                               project_name="animation.aseprite" if a.project else None))
-    elif a.cmd == "manifest":
-        params = {}
-        for item in a.param:
-            name, _, value = item.partition("=")
-            params[name.strip()] = value.strip()
-        dump(manifest.run(a.image, a.out, reference=a.reference, direction=a.direction,
-                          anchor=a.anchor, alignment=a.alignment, frames=a.frames, fps=a.fps,
-                          loop=a.loop, columns=a.columns, backend=a.backend, operation=a.operation,
-                          parameters=params, normal_map=a.normal_map))
-    elif a.cmd == "project":
-        if a.pcmd == "add":
-            dump(projects.register(a.path, a.name, a.id))
-        elif a.pcmd == "list":
-            dump(projects.list_projects())
-        elif a.pcmd == "scan":
-            files = projects.scan(a.project)
-            dump({"count": len(files), "files": files[:50]})
-        elif a.pcmd == "learn":
-            dump(projects.learn_style(a.project, a.id, a.name, a.colors, include=a.include))
+def _dump(obj) -> None:
+    print(json.dumps(obj, indent=1, default=str))
+
+
+def _log(message: str) -> None:
+    print(message, file=sys.stderr)
+
+
+def _load_sprite(path) -> Sprite:
+    return Sprite.from_image(load_image(Path(path).read_bytes()))
+
+
+def _palette_arg(value: str | None) -> list[str] | None:
+    return [c.strip() for c in value.split(",")] if value is not None else None
+
+
+def cmd_serve(a):
+    from .server import serve
+    serve(a.port)
+
+
+def cmd_mcp(a):
+    from .mcp_server import main as mcp_main
+    mcp_main()
+
+
+def cmd_mcp_readonly(a):
+    from .readonly_mcp import main as mcp_main
+    mcp_main()
+
+
+def cmd_mcp_authoring(a):
+    from .authoring_mcp import main as mcp_main
+    mcp_main(["--enable-authoring"] if a.enable_authoring else [])
+
+
+def cmd_mcp_workflow(a):
+    from .workflow_mcp import main as mcp_main
+    mcp_main((["--enable-authoring"] if a.enable_authoring else []) +
+             (["--enable-workflow"] if a.enable_workflow else []))
+
+
+def cmd_guide(a):
+    print(artist.GUIDE)
+
+
+def cmd_profiles(a):
+    _dump(profiles.list_profiles())
+
+
+def cmd_make(a):
+    _dump(make(a.prompt, a.width, a.height, a.profile, a.project, a.rounds, a.artist, a.model,
+               a.start, a.out, log=_log, refiner=a.refiner,
+               polish=not a.no_polish, candidates=a.candidates, checks=a.check, refs=a.ref,
+               routes=a.route, open_in=a.open_in, combine=not a.no_combine,
+               aseprite_pass=_pass_spec(a)))
+
+
+def cmd_prepare(a):
+    _dump(prepare(a.prompt, a.width, a.height, a.profile, a.project, a.input_png,
+                  a.check, a.out, a.open_in, log=_log,
+                  aseprite_pass=_pass_spec(a), reference_png=a.reference_png))
+
+
+def cmd_pixellab_style_test(a):
+    profile_id = a.profile
+    if a.project:
+        profile_id = projects.get(a.project)["id"]
+    prof = profiles.load(profile_id)
+    if not prof:
+        raise SystemExit("select an existing style profile with --profile or --project")
+    if a.run:
+        _dump(pixellab_style.run_trial(a.prompt, a.width, a.height, prof, a.reference, a.seed, log=_log))
+    else:
+        _dump(pixellab_style.dry_run(a.prompt, a.width, a.height, prof, a.reference, a.seed))
+
+
+def cmd_pixellab_style_resume(a):
+    _dump(pixellab_style.resume_guided_trial(a.item, log=_log))
+
+
+def cmd_repair(a):
+    _dump(repair(a.item, a.instructions, a.max_changed_pixels, a.out, a.open_in, log=_log))
+
+
+def cmd_render(a):
+    base = _load_sprite(a.base) if a.base else None
+    res = dsl.render(json.loads(Path(a.program).read_text()), base)
+    out = Path(a.out or Path(a.program).with_suffix(".png"))
+    res.sprite.save(out)
+    if a.preview:
+        preview_image(res.sprite, 8 if max(res.sprite.width, res.sprite.height) <= 64 else 4).save(a.preview)
+    _dump({"png": str(out), "errors": res.errors, "qa": qa.check(res.sprite)})
+
+
+def cmd_cleanup(a):
+    prof = profiles.load(a.profile)
+    sprite, rep = cleanup(load_image(Path(a.image).read_bytes()), CleanupOptions(
+        width=a.width, height=a.height, max_colors=a.colors, palette=(prof or {}).get("palette"),
+        remove_background=a.background, detect_grid=not a.no_grid, remove_orphans=a.orphans,
+        preset=a.preset))
+    out = Path(a.out or Path(a.image).with_name(Path(a.image).stem + "_pixel.png"))
+    sprite.save(out)
+    _dump({"png": str(out), "report": rep.__dict__, "qa": qa.check(sprite)})
+
+
+def cmd_qa(a):
+    _dump(qa.check(_load_sprite(a.image)))
+
+
+def cmd_lint(a):
+    from PIL import Image
+    _dump(lint.lint_image(Image.open(a.image)))
+
+
+def cmd_normalmap(a):
+    from . import normalmap
+    src = _sprite_source(a.sprite)
+    out = a.out or str(Path(src).with_name(Path(src).stem + "_n.png"))
+    _dump({"normal": normalmap.save_normal_map(
+        src, out, height_source="luma" if a.luma else "alpha", blur=a.blur,
+        invert_y=a.invert_y, transparent_background=a.transparent,
+        rim=a.rim, contour=a.contour, detail=a.detail), "source": str(src)})
+
+
+def cmd_lit(a):
+    src = _sprite_source(a.sprite)
+    normal = _sprite_source(a.normal) if a.normal else Path(src).with_name(Path(src).stem + "_n.png")
+    if not Path(normal).exists():
+        raise SystemExit(f"no normal map at {normal}; run `forge normalmap {a.sprite}` first")
+    common = {"height": a.height, "color": a.color, "brightness": a.brightness, "ambient": a.ambient}
+    if a.gif:
+        _dump(lighting.lit_animation(src, normal, a.gif, frames=a.frames, fps=12.0,
+                                     radius=a.radius, turns=a.turns, **common))
+    else:
+        out = a.out or str(Path(src).with_name(Path(src).stem + "_lit.png"))
+        _dump(lighting.lit_sprite(src, normal, out, light=tuple(a.light), engine=a.engine, **common))
+
+
+def cmd_collide(a):
+    src = _sprite_source(a.sprite)
+    out = a.out or (str(Path(src).with_name(Path(src).stem + "_shapes.json")) if not a.tscn else None)
+    _dump(collision.save_collision(
+        src, out, tscn=a.tscn, name=a.name, tolerance=a.tolerance,
+        alpha_threshold=a.alpha_threshold, max_vertices=a.max_vertices))
+
+
+def cmd_godot_frames(a):
+    from . import godot
+    _dump(godot.sprite_frames_tres(a.atlas, a.texture, a.out, animation=a.animation,
+                                   fps=a.fps, loop=not a.no_loop))
+
+
+def cmd_open(a):
+    _dump(editors.open_item(a.item, a.editor))
+
+
+def cmd_from_aseprite(a):
+    _dump(editors.import_from_aseprite(Path(a.document), a.out, polish=a.polish, name=a.name))
+
+
+def _save_pass(a, sprite: Sprite, src) -> None:
+    out = Path(a.out) if a.out else Path(src).with_name(Path(src).stem + f"-{a.cmd}.png")
+    sprite.save(out)
+    _dump({"png": str(out), "size": [sprite.width, sprite.height], "qa": qa.check(sprite)})
+
+
+def cmd_dither(a):
+    palette = [c.strip() for c in a.palette.split(",") if c.strip()] if a.palette else None
+    if palette is None and a.profile:
+        palette = list((profiles.load(a.profile) or {}).get("palette", {}).values()) or None
+    _save_pass(a, aseprite_ops.dither(_load_sprite(a.image), a.algo, palette=palette, matrix=a.matrix), a.image)
+
+
+def cmd_quantize(a):
+    _save_pass(a, aseprite_ops.quantize(_load_sprite(a.image), a.colors, dither=a.dither), a.image)
+
+
+def cmd_blend(a):
+    _save_pass(a, aseprite_ops.blend(_load_sprite(a.base), _load_sprite(a.top), a.mode, a.opacity), a.base)
+
+
+def cmd_clip(a):
+    try:
+        _dump(clip.import_clip(a.frames, a.out, width=a.width, height=a.height, fps=a.fps, loop=a.loop,
+                               tag=a.tag, palette=_palette_arg(a.palette), profile=a.profile))
+    except (ValueError, OSError) as exc:
+        raise SystemExit(str(exc)) from exc
+
+
+def _gif_options(a) -> dict:
+    return dict(width=a.width, height=a.height, palette=_palette_arg(a.palette), profile=a.profile,
+                tag=a.tag, save_project=a.save_project)
+
+
+def cmd_gif_import(a):
+    from .gif_clip import import_gif
+    try:
+        _dump(import_gif(a.source, a.out, default_duration_ms=a.default_duration_ms,
+                         background_color=a.background_color, background_tolerance=a.background_tolerance,
+                         colors=a.colors, **_gif_options(a)))
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise SystemExit(str(exc)) from exc
+
+
+def cmd_gif_generate(a):
+    from .gif_workflow import generate_clip
+    try:
+        _dump(generate_clip(a.prompt, a.out, execute_paid=a.execute_paid, model=a.model,
+                            frame_count=a.frame_count, frame_duration_ms=a.frame_duration_ms,
+                            size=a.size, reference=a.reference, **_gif_options(a)))
+    except (ValueError, OSError, RuntimeError) as exc:
+        raise SystemExit(str(exc)) from exc
+
+
+def _program_frames(a) -> list[Sprite]:
+    if a.frames or a.library or a.steps:
+        raise SystemExit("animate --program cannot be combined with PNG, --library, or --steps frames")
+    try:
+        program = json.loads(Path(a.program).read_text())
+        if a.base and (not isinstance(program, dict) or program.get("base") != "current"):
+            raise ValueError("--base requires the program to set base to 'current'")
+        base = None
+        if a.base:
+            base_image = load_image(Path(a.base).read_bytes())
+            if any(base_image.getchannel("A").histogram()[1:255]):
+                raise ValueError("--base PNG must use binary alpha (only 0 or 255)")
+            base = Sprite.from_image(base_image)
+        return animation.render_frames(program, base)
+    except (OSError, ValueError) as e:
+        raise SystemExit(f"animate --program: {e}") from e
+
+
+def _listed_frames(a) -> list[Sprite]:
+    if a.base:
+        raise SystemExit("animate --base requires --program")
+    frames = [_load_sprite(p) for p in a.frames]
+    frames += [_load_sprite(library.item_path(item)) for item in a.library]
+    for item in a.steps:
+        work = library.item_path(item).parent / "work"
+        steps = sorted(work.glob("step_*.png"),
+                       key=lambda p: int("".join(ch for ch in p.stem if ch.isdigit()) or 0))
+        frames += [_load_sprite(p) for p in steps]
+    if not frames:
+        raise SystemExit("animate needs frames: pass PNG paths, --library IDs and/or --steps IDs")
+    return frames
+
+
+def cmd_animate(a):
+    frames = _program_frames(a) if a.program else _listed_frames(a)
+    _dump(animation.animate(frames, a.out, tag=a.tag, fps=a.fps, loop=a.loop,
+                            sheet_type=a.sheet_type, data_format=a.data_format, game=a.game,
+                            trim=a.trim, extrude=a.extrude,
+                            shape_padding=a.shape_padding, border_padding=a.border_padding,
+                            inner_padding=a.inner_padding, power_of_two=a.power_of_two,
+                            merge_duplicates=a.merge_duplicates,
+                            gif_name=None if a.no_gif else "animation.gif",
+                            project_name="animation.aseprite" if a.project else None))
+
+
+def cmd_manifest(a):
+    params = {}
+    for item in a.param:
+        name, _, value = item.partition("=")
+        params[name.strip()] = value.strip()
+    _dump(manifest.run(a.image, a.out, reference=a.reference, direction=a.direction,
+                       anchor=a.anchor, alignment=a.alignment, frames=a.frames, fps=a.fps,
+                       loop=a.loop, columns=a.columns, backend=a.backend, operation=a.operation,
+                       parameters=params, normal_map=a.normal_map))
+
+
+def cmd_project(a):
+    if a.pcmd == "add":
+        _dump(projects.register(a.path, a.name, a.id))
+    elif a.pcmd == "list":
+        _dump(projects.list_projects())
+    elif a.pcmd == "scan":
+        files = projects.scan(a.project)
+        _dump({"count": len(files), "files": files[:50]})
+    elif a.pcmd == "learn":
+        _dump(projects.learn_style(a.project, a.id, a.name, a.colors, include=a.include))
+
+
+COMMANDS = {
+    "serve": cmd_serve, "mcp": cmd_mcp, "mcp-readonly": cmd_mcp_readonly,
+    "mcp-authoring": cmd_mcp_authoring, "mcp-workflow": cmd_mcp_workflow,
+    "guide": cmd_guide, "profiles": cmd_profiles,
+    "make": cmd_make, "generate": cmd_make, "prepare": cmd_prepare,
+    "pixellab-style-test": cmd_pixellab_style_test, "pixellab-style-resume": cmd_pixellab_style_resume,
+    "repair": cmd_repair, "render": cmd_render, "cleanup": cmd_cleanup, "qa": cmd_qa, "lint": cmd_lint,
+    "normalmap": cmd_normalmap, "lit": cmd_lit, "collide": cmd_collide, "godot-frames": cmd_godot_frames,
+    "open": cmd_open, "from-aseprite": cmd_from_aseprite,
+    "dither": cmd_dither, "quantize": cmd_quantize, "blend": cmd_blend,
+    "clip": cmd_clip, "gif-import": cmd_gif_import, "gif-generate": cmd_gif_generate,
+    "animate": cmd_animate, "manifest": cmd_manifest, "project": cmd_project,
+}
+
+
+def main(argv=None):
+    a = build_parser().parse_args(argv)
+    COMMANDS[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -679,7 +679,7 @@ def _aseprite_replace(cv, run):
     try:
         result = run(src)
     except AsepriteError as e:
-        raise ValueError(f"Aseprite pass failed: {e}")
+        raise ValueError(f"Aseprite pass failed: {e}") from e
     if (result.width, result.height) != (src.width, src.height):
         raise ValueError(f"Aseprite pass changed the canvas ({src.width}x{src.height} "
                          f"-> {result.width}x{result.height})")

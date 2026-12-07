@@ -62,12 +62,12 @@ class CliBackend(Backend):
                "--tools", "Read" if images else ""]
         try:
             proc = subprocess.run(cmd, cwd=workdir, capture_output=True, text=True, timeout=self.timeout)
-        except subprocess.TimeoutExpired:
-            raise ArtistError(f"claude CLI timed out after {self.timeout}s")
+        except subprocess.TimeoutExpired as exc:
+            raise ArtistError(f"claude CLI timed out after {self.timeout}s") from exc
         try:
             out = json.loads(proc.stdout)
-        except json.JSONDecodeError:
-            raise ArtistError(f"claude CLI failed: {(proc.stderr or proc.stdout)[-600:]}")
+        except json.JSONDecodeError as exc:
+            raise ArtistError(f"claude CLI failed: {(proc.stderr or proc.stdout)[-600:]}") from exc
         if out.get("is_error"):
             msg = out.get("result", "unknown error")
             if "authenticate" in msg.lower() or "oauth" in msg.lower():
@@ -111,8 +111,8 @@ class CodexBackend(Backend):
             try:
                 return subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
                                       timeout=self.timeout, stdin=subprocess.DEVNULL)
-            except subprocess.TimeoutExpired:
-                raise ArtistError(f"codex timed out after {self.timeout}s")
+            except subprocess.TimeoutExpired as exc:
+                raise ArtistError(f"codex timed out after {self.timeout}s") from exc
         proc = run(self.model)
         if _REFUSED in (proc.stderr or "") + (proc.stdout or "") and not self.model:
             self.model = _codex_fallback()
@@ -149,7 +149,7 @@ class ApiBackend(Backend):
             with urllib.request.urlopen(req, timeout=self.timeout) as r:
                 out = json.loads(r.read())
         except urllib.error.HTTPError as e:
-            raise ArtistError(f"API {e.code}: {e.read()[:400].decode(errors='replace')}")
+            raise ArtistError(f"API {e.code}: {e.read()[:400].decode(errors='replace')}") from e
         return "".join(b.get("text", "") for b in out.get("content", []) if b.get("type") == "text")
 
 
@@ -606,8 +606,8 @@ def paint_with_gpt_image(prompt: str, width: int, height: int, profile: dict | N
         try:
             return subprocess.run(cmd, cwd=workdir, capture_output=True, text=True,
                                   timeout=timeout, stdin=subprocess.DEVNULL)
-        except subprocess.TimeoutExpired:
-            raise ArtistError("GPT image generation timed out")
+        except subprocess.TimeoutExpired as exc:
+            raise ArtistError("GPT image generation timed out") from exc
     proc = paint(None)
     said = (proc.stderr or "") + (proc.stdout or "")
     if _REFUSED in said and not strict_output:

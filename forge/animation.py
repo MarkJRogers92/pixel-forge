@@ -65,8 +65,8 @@ def render_frames(program: dict, base=None):
 LOOP_DIRS = {"forward": "FORWARD", "reverse": "REVERSE", "pingpong": "PING_PONG"}
 # Aseprite also accepts type="grid", but that layout reads the sprite's grid and
 # this flow never creates one: Aseprite then stacks every frame at (0,0) and
-# emits an atlas whose frames all overlap (measured, see the CodeAndWeb REA run's
-# bench/RESULTS.md). Deliberately not offered.
+# emits an atlas whose frames all overlap (measured during the CodeAndWeb reverse-
+# engineering run, whose notes are not in this repo). Deliberately not offered.
 SHEET_TYPES = ("horizontal", "vertical", "packed", "rows", "columns")
 DATA_FORMATS = ("json-hash", "json-array")
 # Games/engines we emit a drop-in descriptor for. DEAD MALL (~/code/90s) is Phaser 4:

@@ -19,6 +19,11 @@ from .sprite import Sprite
 
 EDITOR = Path(__file__).resolve().parent.parent / "editor" / "dest" / "prod"
 MAX_BODY = 30 * 1024 * 1024
+# Only loopback names may address the API. Checking Host defeats DNS rebinding;
+# checking Origin and requiring a JSON body stops other websites from sending
+# "simple" cross-site POSTs (no CORS preflight) that would spend credits or
+# register folders.
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 JOBS: dict[str, dict] = {}
 JOBS_LOCK = threading.Lock()
 WORKFLOW_JOBS = None
@@ -37,7 +42,6 @@ def workflow_jobs():
 
 def workflow_response(status):
     """Shape a durable job for the local browser client without exposing paths."""
-    request_id = status.get("request_id", "")
     result = status.get("result")
     if isinstance(result, dict):
         library_id = result.get("library_id")
@@ -127,6 +131,20 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def local_request_error(self, post: bool) -> str | None:
+        """Why this /api/ request must be refused, or None if it is from the local editor."""
+        host = urlparse("//" + self.headers.get("Host", "")).hostname or ""
+        if host not in LOCAL_HOSTS:
+            return "forbidden host"
+        origin = self.headers.get("Origin")
+        if origin is not None and (urlparse(origin).hostname or "") not in LOCAL_HOSTS:
+            return "forbidden origin"
+        if post:
+            media = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            if media != "application/json":
+                return "expected application/json"
+        return None
+
     def read_json(self) -> dict:
         n = int(self.headers.get("Content-Length", 0))
         if n > MAX_BODY:
@@ -137,6 +155,9 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlparse(self.path).path
         if not path.startswith("/api/"):
             return super().do_GET()
+        refused = self.local_request_error(post=False)
+        if refused:
+            return self.send_json({"error": refused}, 403)
         try:
             if path == "/api/status":
                 backends = artist.available_backends()
@@ -194,6 +215,9 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        refused = self.local_request_error(post=True)
+        if refused:
+            return self.send_json({"error": refused}, 403)
         try:
             body = self.read_json()
             if path == "/api/generate":

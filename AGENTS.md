@@ -107,8 +107,8 @@ competition workflow below is available when an asset needs alternative drafts.
 - Never overwrite files in `~/Desktop/art/` (use a new name).
 - Ask before spending credits on big batches (each route call costs).
 - Don't edit `editor/` (Piskel fork, its own git repo) unless the task is the editor.
-- Tests: `.venv/bin/python -m pytest -q tests` (46 tests; one does a real Aseprite
-  round trip and is skipped if Aseprite is missing). Run them after code changes.
+- Tests: `.venv/bin/python -m pytest -q tests` (about 520 tests in ~20s; the Aseprite
+  and Godot round trips are skipped when those tools are missing). Run them after code changes.
 - Commit Pixel Forge changes locally. Never push or merge unless Mark explicitly
   authorizes that action; authorization applies only to the targets he names.
 

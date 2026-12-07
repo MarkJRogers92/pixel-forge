@@ -19,6 +19,7 @@ Score: 100 minus 15 per error and 5 per warning; notes are free.
 """
 from __future__ import annotations
 
+import numpy as np
 from PIL import Image
 
 from .sprite import TRANSPARENT, Sprite, parse_hex
@@ -138,8 +139,8 @@ def lint(s: Sprite) -> dict:
 def lint_image(img: Image.Image) -> dict:
     """Lint a PNG as it is on disk: soft alpha first, then the sprite it becomes."""
     img = img.convert("RGBA")
-    alphas = img.getchannel("A").getdata()
-    semi = sum(1 for a in alphas if 0 < a < 255)
+    alphas = np.asarray(img.getchannel("A"))
+    semi = int(((alphas > 0) & (alphas < 255)).sum())
     rep = lint(Sprite.from_image(img))
     if semi:
         rep["findings"].insert(0, _finding("antialiasing", "warning",

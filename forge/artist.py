@@ -264,7 +264,7 @@ def _review_text(req: Request, step: Step, round_no: int, total: int) -> str:
         f"REVIEW ROUND {round_no}/{total}"
         + (" (FINAL: spend it on lighting, texture and hand-placed highlights)" if round_no == total else "")
         + ". The image render.png is your current sprite, upscaled "
-        f"8x on a grey checkerboard (checkerboard = transparent). Judge it at that size AND imagine it at 1x.",
+        "8x on a grey checkerboard (checkerboard = transparent). Judge it at that size AND imagine it at 1x.",
         f"ORIGINAL REQUEST ({req.width}x{req.height}): {req.prompt}",
         _profile_text(req.profile),
         "", "YOUR CURRENT PROGRAM:",

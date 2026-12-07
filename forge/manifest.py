@@ -359,7 +359,7 @@ def build_manifest(primary, *, frames=None, reference=None, direction=DEFAULT_DI
         if durations_ms is not None:
             record.update(durations_ms=durations_ms, total_duration_ms=sum(durations_ms),
                           fps=1000 / durations_ms[0] if len(set(durations_ms)) == 1 else None)
-            for frame, milliseconds in zip(record["frames"], durations_ms):
+            for frame, milliseconds in zip(record["frames"], durations_ms, strict=True):
                 frame["duration_ms"] = milliseconds
         if "gif_loop_count" in animation:
             count = animation["gif_loop_count"]
@@ -471,7 +471,7 @@ def export_manifest(folder, primary: Sprite, *, frames=None, reference=None,
         if "durations_ms" in timing:
             sheet_rec["durations_ms"] = timing["durations_ms"]
             sheet_rec["total_duration_ms"] = timing["total_duration_ms"]
-            sheet_rec["frame_durations_ms"] = dict(zip(order, timing["durations_ms"]))
+            sheet_rec["frame_durations_ms"] = dict(zip(order, timing["durations_ms"], strict=True))
         if "gif_loop_count" in timing:
             sheet_rec["gif_loop_count"] = timing["gif_loop_count"]
     (folder / "sheet.json").write_text(json.dumps(sheet_rec, indent=1))

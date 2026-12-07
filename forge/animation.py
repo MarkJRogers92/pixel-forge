@@ -168,7 +168,7 @@ def _descriptor(game, sheet, data, sheet_type, count, size, fps, tag, loop, dura
              else [{"index": i, "x": i * w, "y": 0, "w": w, "h": h,
                     "durationMs": round(duration * 1000)} for i in range(count)])
     if durations_ms is not None:
-        for rect, milliseconds in zip(rects, durations_ms):
+        for rect, milliseconds in zip(rects, durations_ms, strict=True):
             rect["durationMs"] = milliseconds
     trimmed = any(f.get("trimmed") for f in rects)
     rotated = any(f.get("rotated") for f in rects)

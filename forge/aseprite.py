@@ -83,7 +83,7 @@ def build_document(layers: list[tuple[str, Path, bool]], out: Path) -> Path:
             "layers": [{"name": name, "path": str(Path(p).resolve()), "visible": bool(visible),
                         # smaller layers sit centred, like the editor panel does
                         "x": (w - size[0]) // 2, "y": (h - size[1]) // 2}
-                       for (name, p, visible), size in zip(layers, sizes)]}
+                       for (name, p, visible), size in zip(layers, sizes, strict=True)]}
     with tempfile.TemporaryDirectory() as tmp:
         spec_path, script = Path(tmp) / "spec.json", Path(tmp) / "build.lua"
         spec_path.write_text(json.dumps(spec))

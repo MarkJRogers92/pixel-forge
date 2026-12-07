@@ -126,7 +126,7 @@ def lint(s: Sprite) -> dict:
     used = sorted(k for k in s.used_keys() if k in s.palette)
     labs = {k: _lab(s.palette[k]) for k in used}
     dupes = [(a, b) for i, a in enumerate(used) for b in used[i + 1:]
-             if sum((p - q) ** 2 for p, q in zip(labs[a], labs[b])) ** 0.5 < NEAR_DUPLICATE]
+             if sum((p - q) ** 2 for p, q in zip(labs[a], labs[b], strict=True)) ** 0.5 < NEAR_DUPLICATE]
     if dupes:
         findings.append(_finding("palette", "note",
                                  f"{len(dupes)} pair(s) of near-identical colours, e.g. "

@@ -92,7 +92,7 @@ def trace_outline(mask: np.ndarray) -> list[list[tuple[int, int]]]:
     # keep the outer rings: same winding as the biggest ring
     areas = [signed_area(loop) for loop in loops]
     outer_sign = areas[int(np.argmax(np.abs(areas)))] > 0
-    return [loop for loop, area in zip(loops, areas) if (area > 0) == outer_sign]
+    return [loop for loop, area in zip(loops, areas, strict=True) if (area > 0) == outer_sign]
 
 
 def signed_area(points) -> float:

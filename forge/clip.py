@@ -233,7 +233,7 @@ def import_clip(paths, out, *, width=None, height=None, fps=10.0, loop="forward"
         report.update(durations_ms=list(durations_ms), total_duration_ms=sum(durations_ms),
                       gif_loop_count=gif_loop_count,
                       fps=1000.0 / durations_ms[0] if len(set(durations_ms)) == 1 else None)
-        for record, duration in zip(records, durations_ms):
+        for record, duration in zip(records, durations_ms, strict=True):
             record["duration_ms"] = duration
     (out / "clip-report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report

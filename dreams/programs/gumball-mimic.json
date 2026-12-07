@@ -1,0 +1,52 @@
+{
+  "width": 32, "height": 32,
+  "palette": {
+    "k": "#140f1a", "a": "#3b1d23", "h": "#662331", "l": "#95262d", "s": "#d74634", "v": "#f27c6b",
+    "g": "#292d46", "q": "#6c767d", "x": "#9a9990", "D": "#d4cda4",
+    "G": "#2a4058", "z": "#a3c4da", "F": "#eaeae5",
+    "y": "#ed72bc", "p": "#b03c9d", "E": "#f2ee8c", "A": "#fbb159", "B": "#99ce94", "o": "#3e6c5e", "u": "#5b8ab8", "i": "#4335a6",
+    "m": "#1c0c14", "t": "#f4e6d8"
+  },
+  "light": "top-left",
+  "ops": [
+    {"op": "poly", "points": [[9,20],[22,20],[25,29],[6,29]], "c": "l"},
+    {"op": "rect", "x": 5, "y": 28, "w": 22, "h": 3, "c": "h"},
+    {"op": "material", "type": "painted_metal", "on": "l", "ramp": ["a","h","l","s","v"], "x": 5, "y": 19, "w": 22, "h": 12},
+    {"op": "light", "on": ["h"], "ramp": ["a","h","l"], "base": "h", "depth": 1, "strength": 1, "tilt": 0, "x": 5, "y": 28, "w": 22, "h": 3},
+    {"op": "rect", "x": 12, "y": 22, "w": 8, "h": 4, "c": "q"},
+    {"op": "pixels", "x": 12, "y": 22, "rows": ["xxxxxxxq","xqqkkqqg","xqDqqqqg","qggggggg"]},
+    {"op": "rect", "x": 13, "y": 27, "w": 6, "h": 2, "c": "k"},
+    {"op": "pixels", "x": 13, "y": 27, "rows": ["gqqqqg","kkkkkk"]},
+    {"op": "rect", "x": 10, "y": 18, "w": 12, "h": 3, "c": "x"},
+    {"op": "pixels", "x": 10, "y": 18, "rows": ["DDDDxxxxxxxq","xxxxxxqqqqqg","qqqqqgggggg."]},
+
+    {"op": "ellipse", "cx": 15.5, "cy": 9.5, "rx": 9.5, "ry": 8.5, "c": "G"},
+    {"op": "light", "on": ["G"], "ramp": ["g","G","u"], "base": "G", "depth": 2, "strength": 1.2, "tilt": 1},
+    {"op": "pixels", "x": 8, "y": 4, "rows": [
+      "...y.E.B.....",
+      "..ypyAEBo.u..",
+      ".B.Ey.uiyp.E.",
+      ".Bo..AE.B..yp",
+      ".y.uiy.yp.AE.",
+      "..AE.Bo..ui.."
+    ]},
+    {"op": "rect", "x": 7, "y": 10, "w": 18, "h": 5, "c": "m"},
+    {"op": "ellipse", "cx": 15.5, "cy": 13, "rx": 8, "ry": 3, "c": "m"},
+    {"op": "pixels", "x": 7, "y": 10, "rows": [
+      "tt.tt.tt.tt.tt.tt.",
+      ".t..t..t..t..t..t.",
+      "..................",
+      "...........t......",
+      "..t..t..t.tt..t...",
+      "..tt.tt.tt.ttt.t.."
+    ]},
+    {"op": "pixels", "x": 9, "y": 6, "rows": ["kEEk...kEEk","kEFk...kEFk"]},
+    {"op": "pixels", "x": 9, "y": 5, "rows": [".kk.....kk."]},
+    {"op": "pixels", "x": 9, "y": 2, "rows": ["FF.","F.."]},
+    {"op": "pixels", "x": 22, "y": 13, "rows": ["yp","pp"]},
+    {"op": "pixels", "x": 4, "y": 15, "rows": [".E","AE"]},
+
+    {"op": "outline", "c": "k"},
+    {"op": "rim", "on": ["l","s","h","a","G","g"], "c": "y", "width": 1, "x": 0, "y": 0, "w": 32, "h": 32}
+  ]
+}

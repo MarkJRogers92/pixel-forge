@@ -57,7 +57,5 @@ Pick favourites by what reads at 1x, not by the zoomed view.
 Copy the chosen sprite(s) to `~/Desktop/art/finals/` (with an `@8x` preview).
 Everything is also kept in `library/` with all drafts, rounds, judge scores and notes.
 
-## Art direction (Mark's preferences)
-- Character (bold neon accents, distinctive shapes) but clean and readable at 1x.
-- No speckle or noisy painted texture; accents toned to mid/dark ramp steps on narrow areas.
-- Edits must not lose existing detail.
+## Art direction
+See [Art direction in AGENTS.md](../AGENTS.md#art-direction-marks-taste), the single source for Mark's preferences.

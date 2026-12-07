@@ -149,7 +149,7 @@ No separate model sessions are launched for these checks.
 After access approval and actual connection refresh, parent dot must itself:
 
 1. Confirm the eight tools, their annotations, and `authoring_enabled=true`.
-2. Call `forge_render_sprite` with [fixtures/direct-crate-v1.json](fixtures/direct-crate-v1.json).
+2. Call `forge_render_sprite` with [fixtures/direct-crate-v1.json](../fixtures/direct-crate-v1.json).
    Reuse that ID for retries. Expect a transparent 16x16 sprite; `(0,0)` is clear,
    `(2,3)` is `[20,20,28,255]`, `(3,4)` is `[251,177,89,255]`. Raw RGBA SHA-256 is
    `dc507441e0b523e490e25d67f0e857fe11e2668f09954f8a52f4291e2af30fe4`.
@@ -170,10 +170,10 @@ The final direct-dot test remains pending until that parent-conversation check.
 
 Before persistent enablement, present the exact change: add read-only capabilities
 and allow `forge_render_sprite` / `forge_edit_sprite` to create new PNGs and metadata
-under `/Users/markrogers/code/pixel-forge/library/`, using approved library/project
+under `~/code/pixel-forge/library/`, using approved library/project
 inputs. No game/finals overwrite, arbitrary programs, paid/model generation or
 new public exposure. Obtain action-time approval before switching the existing
-tunnel command to `/Users/markrogers/code/pixel-forge/forge.sh mcp-authoring --enable-authoring`
+tunnel command to `~/code/pixel-forge/forge.sh mcp-authoring --enable-authoring`
 and refreshing the installed tool list through its supported UI/flow. Preserve the
 working read-only connection if enablement fails. Retain existing authentication;
 there is no need for a new provider key.

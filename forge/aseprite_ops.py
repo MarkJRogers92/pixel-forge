@@ -10,7 +10,7 @@ however, are best delegated to the installed Aseprite 1.3 while it is present:
 Each pass writes the input sprite(s) to temporary PNGs, runs a small Lua script
 through ``aseprite -b --script`` and reads the result back into a Sprite. The
 names and enum values used here were read off the installed Aseprite
-(1.3.18.6, Lua API 41) with REA + live Lua probing; see ``ASEPRITE-NOTES.md``.
+(1.3.18.6, Lua API 41) with REA + live Lua probing; see ``docs/ASEPRITE-NOTES.md``.
 
 Aseprite's ``Outline`` command does NOT take effect in batch mode on 1.3.18.6
 (it runs but changes nothing), so it is intentionally not exposed here; Forge's

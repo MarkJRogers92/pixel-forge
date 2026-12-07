@@ -1,7 +1,7 @@
 # Read-only Pixel Forge MCP
 
-Run `/Users/markrogers/code/pixel-forge/forge.sh mcp-readonly` over stdio, with
-working directory `/Users/markrogers/code/pixel-forge`. The original `mcp`
+Run `~/code/pixel-forge/forge.sh mcp-readonly` over stdio, with
+working directory `~/code/pixel-forge`. The original `mcp`
 server and all existing CLI commands remain available.
 
 The restricted server exposes exactly:
@@ -29,7 +29,7 @@ guards enforce the boundary.
 Optional separate local Codex registration:
 
 ```bash
-codex mcp add pixel-forge-readonly -- /Users/markrogers/code/pixel-forge/forge.sh mcp-readonly
+codex mcp add pixel-forge-readonly -- ~/code/pixel-forge/forge.sh mcp-readonly
 ```
 
 The launcher changes to its own working directory. For desktop Work, add a separate MCP server with the same command, argument
@@ -51,7 +51,7 @@ commits, command-line arguments or logs. Do not expose public ports.
 
 After approval, obtain the official client from the download link in Platform
 tunnel settings. Follow its installed `help quickstart` for a named stdio profile
-whose MCP command is `/Users/markrogers/code/pixel-forge/forge.sh mcp-readonly`.
+whose MCP command is `~/code/pixel-forge/forge.sh mcp-readonly`.
 Use `doctor --profile <name> --explain` before running the profile. Keep the local
 admin UI on loopback. Do not run the existing full `mcp` server through this tunnel.
 

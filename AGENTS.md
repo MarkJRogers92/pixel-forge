@@ -5,14 +5,14 @@ Pixel Forge is Mark's local pixel-art generator for his game DEAD MALL (a neon
 several AI drafts compete, a judge scores them, the best is reviewed, combined
 with the best features of the others, cleaned up, checked, and saved.
 
-Read `HANDOFF-CHATGPT.md` once for the full picture; this file is the manual.
+Read `docs/HANDOFF-CHATGPT.md` once for the full picture; this file is the manual.
 
 ## Run it
 
 Preferred image workflow: `./forge.sh prepare "<brief>" --project dead-mall -W <w> -H <h>`.
 GPT reference → free RD neural fixer → conservative cleanup/QA → Dot visual review
 at 1x/2x → optional `forge.sh repair <id> "<focused fix>"` (one Claude Opus patch)
-→ Aseprite → import final edits and QA. See `FIXER-WORKFLOW.md`.
+→ Aseprite → import final edits and QA. See `docs/FIXER-WORKFLOW.md`.
 `prepare` returns `awaiting_visual_review`; inspect its review sheet before calling
 the sprite approved. It does not call Claude. The original `make` pipeline below
 remains available for competing drafts.
@@ -67,13 +67,13 @@ to draw directly), `forge_pixelize`, `forge_dither` / `forge_quantize` /
 `forge_blend` (Aseprite engine passes), `forge_animate` (frames -> sprite sheet + GIF),
 `forge_clip` (ordered PNGs -> stable shared-transform/palette clip; no Aseprite/provider),
 `forge_gif_import` (downloaded ChatGPT GIF -> local review, optional source palette/keying),
-`forge_status`, `forge_project_assets`. See `GIF-WORKFLOW.md` before importing GIFs.
+`forge_status`, `forge_project_assets`. See `docs/GIF-WORKFLOW.md` before importing GIFs.
 Prefer `colors=62` to retain the source look; use a game profile only when requested.
 Never remove a background automatically; keying is an explicit option with outline risks.
 
 ## Workflow for a new asset
 
-Use the preferred GPT/fixer workflow in `FIXER-WORKFLOW.md` by default. The
+Use the preferred GPT/fixer workflow in `docs/FIXER-WORKFLOW.md` by default. The
 competition workflow below is available when an asset needs alternative drafts.
 
 1. **Checklist**: turn the request into 3-6 `--check`s visible at 1x. No text or

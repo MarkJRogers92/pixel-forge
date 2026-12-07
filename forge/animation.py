@@ -5,7 +5,7 @@ Aseprite 1.3.18.6 in batch mode gives us what a static sprite pipeline cannot:
 animation direction, ``app.command.ExportSpriteSheet{...}`` (texture + JSON
 atlas) and animated GIF output. This module turns an ordered list of Pixel Forge
 sprites into a game-ready animation. Every call used here was verified on the
-installed build; see ASEPRITE-NOTES.md.
+installed build; see docs/ASEPRITE-NOTES.md.
 """
 from __future__ import annotations
 

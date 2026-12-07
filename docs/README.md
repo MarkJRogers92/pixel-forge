@@ -2,6 +2,7 @@
 
 Start with the [README](../README.md) (what Pixel Forge is, setup, commands) and
 [AGENTS.md](../AGENTS.md) (the manual for agents, rules and art direction).
+Agents also get step-by-step skills in [`.agents/skills/`](../.agents/skills/).
 
 ## Making assets
 - [FIXER-WORKFLOW.md](FIXER-WORKFLOW.md): the preferred route, GPT reference → RD neural fixer → review → Aseprite.

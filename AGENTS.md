@@ -71,6 +71,16 @@ to draw directly), `forge_pixelize`, `forge_dither` / `forge_quantize` /
 Prefer `colors=62` to retain the source look; use a game profile only when requested.
 Never remove a background automatically; keying is an explicit option with outline risks.
 
+## Skills
+
+Step-by-step skills live in `.agents/skills/` (the open Agent Skills format that
+Codex, Antigravity and OpenCode read; `.claude/skills` links there for Claude Code):
+
+- `pixel-forge-asset`: make, compare, repair and finish an asset; includes
+  `scripts/compare.py` for a 1x/2x/4x side-by-side sheet on the dark floor.
+- `pixel-forge-draw`: hand-draw or patch a sprite with a sprite program (free).
+- `pixel-forge-animate`: GIF import, PNG clips, sprite sheets and engine descriptors.
+
 ## Workflow for a new asset
 
 Use the preferred GPT/fixer workflow in `docs/FIXER-WORKFLOW.md` by default. The

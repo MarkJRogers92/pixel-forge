@@ -32,7 +32,17 @@ fi
 echo "== Editor"
 [ -f editor/package.json ] || git submodule update --init editor
 if command -v npm >/dev/null; then
-  (cd editor && PUPPETEER_SKIP_DOWNLOAD=true npm ci && npm run build)
+  # npm prints hundreds of lines (install warnings, audit, every built file):
+  # keep them in a log and show it only when the build fails.
+  log="$(mktemp -t forge-editor-build.XXXXXX)"
+  if (cd editor && PUPPETEER_SKIP_DOWNLOAD=true npm ci --no-audit --no-fund && npm run build) >"$log" 2>&1; then
+    echo "editor built"
+    rm -f "$log"
+  else
+    tail -n 30 "$log" >&2
+    echo "Editor build failed; full log: $log" >&2
+    exit 1
+  fi
 else
   echo "npm not found: skipping the editor build (needs Node.js 22.12+ for ./forge.sh serve)"
 fi

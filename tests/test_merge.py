@@ -4,7 +4,6 @@ round trip through Aseprite (layers out, edited art back in)."""
 import base64
 import io
 import json
-import shutil
 from pathlib import Path
 
 import numpy as np

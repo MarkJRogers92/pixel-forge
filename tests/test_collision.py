@@ -8,11 +8,9 @@ which skips without `godot`.
 import json
 import shutil
 import subprocess
-from pathlib import Path
 
 import numpy as np
 import pytest
-from PIL import Image
 
 from forge import collision
 from forge.sprite import Sprite

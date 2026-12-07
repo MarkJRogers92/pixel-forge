@@ -77,7 +77,7 @@ def test_full_mcp_clip_preserves_order_transform_and_both_review_scales(tmp_path
         assert report['endpoints']['equal']
         assert report['frames'][1]['output_bbox'] == [16, 4, 19, 7]
         assert report['review']['status'] == 'awaiting_visual_review'
-        for part, filename in zip(result.content[1:], ['sheet.png', 'sheet@2x.png']):
+        for part, filename in zip(result.content[1:], ['sheet.png', 'sheet@2x.png'], strict=True):
             assert base64.b64decode(part.data) == (out / filename).read_bytes()
         assert np.array_equal(pixels(out / 'frames/f0.png'), pixels(out / 'frames/f2.png'))
 

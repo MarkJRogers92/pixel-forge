@@ -144,7 +144,6 @@ def test_alpha_and_required_operations():
 
 
 def test_single_transaction_duplicate_concurrency(author, monkeypatch):
-    from forge.authoring_schema import AuthoringError
     entered, release = threading.Event(), threading.Event()
     original = author._worker
 
@@ -284,7 +283,6 @@ def test_existing_empty_directory_cannot_be_replaced(author, monkeypatch):
 
 
 def test_publication_race_cannot_replace_an_empty_directory(author, monkeypatch):
-    from forge.authoring_schema import AuthoringError
     original = author._publish
     collisions = []
 

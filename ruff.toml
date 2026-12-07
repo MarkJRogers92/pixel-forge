@@ -1,0 +1,11 @@
+# Lint for real bugs only (CI runs `ruff check`), not style.
+target-version = "py311"
+extend-exclude = ["editor", "library", "artifacts"]
+
+[lint]
+select = [
+  "F",     # pyflakes: undefined names, unused imports/variables, redefinitions
+  "E9",    # syntax errors
+  "B904",  # re-raise inside except without `from`, which hides the original error
+  "B905",  # zip() without strict=: say whether unequal lengths are allowed
+]

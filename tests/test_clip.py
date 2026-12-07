@@ -42,7 +42,7 @@ def test_keeps_explicit_order_count_duplicates_source_hashes_and_canvas(tmp_path
     assert report["transform"]["source_canvas"] == [12, 10]
     assert report["transform"]["target_canvas"] == [12, 10]
     assert report["transform"]["offset"] == [0, 0]
-    for i, (source, data) in enumerate(zip(sources, before)):
+    for i, (source, data) in enumerate(zip(sources, before, strict=True)):
         assert np.array_equal(pixels(out / "frames" / f"f{i}.png"), pixels(source))
         assert report["sources"][i]["sha256"] == hashlib.sha256(data).hexdigest()
         assert source.read_bytes() == data

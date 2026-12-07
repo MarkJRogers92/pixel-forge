@@ -1,7 +1,8 @@
 # Handoff: using Pixel Forge (for ChatGPT / Codex)
 
-Written 2026-10-01 by Claude Code for Mark. Read this once; `AGENTS.md` (same
-folder) is the day-to-day manual and Codex loads it automatically.
+Written 2026-10-01 by Claude Code for Mark; code and layout notes updated
+2026-12-07. Read this once; [`AGENTS.md`](../AGENTS.md) at the repository root is
+the day-to-day manual and Codex loads it automatically.
 
 Current preferred workflow: `forge.sh prepare` makes a GPT pixel-art reference,
 runs the free RD neural fixer, performs conservative cleanup/QA and returns a
@@ -61,17 +62,19 @@ One `make` run:
 5. Check: `./forge.sh make "test crate" -W 16 -H 16 -n 1 --rounds 0 --no-combine`
    should finish in under a minute (35 s when tested) and print a library id.
 
-## Current state (2026-10-01)
+## Current state
 
-- **Code (as of 2026-10-01)**: local git only (no remote), on `main`. Latest
-  commits: the merged generator (routes, Aseprite, lint), the Codex model
-  fallback, combine, and the combine fix that keeps judge-named features
-  consistent with the checks.
-  Tests: `.venv/bin/python -m pytest -q tests` → 46 passed.
-- **Publication update (2026-10-11)**: Mark explicitly authorized public GitHub
-  publication of `MarkJRogers92/pixel-forge` and its custom `editor` submodule
-  at `MarkJRogers92/pixel-forge-editor`. The earlier no-remote status above is
-  historical; publish only to these approved targets.
+- **Code (2026-12-07)**: on GitHub at `MarkJRogers92/pixel-forge`, with the custom
+  editor submodule at `MarkJRogers92/pixel-forge-editor`; Mark authorized these
+  two publication targets (2026-10-11) and no others. CI runs the test suite and
+  `ruff check` on every pull request and push to `main`. Fresh setup is
+  `./forge.sh setup` (venv, pinned `requirements.lock`, editor build, `dead-mall`
+  registration). Tests: `.venv/bin/python -m pytest -q tests`, about 490 pass in
+  ~20 s; Aseprite and Godot round trips skip when those tools are missing.
+
+The art records below (profile, library, finals, recent runs) are as of
+2026-10-01 and live on Mark's Mac, not in Git.
+
 - **Style profile**: `profiles/dead-mall.json` (32-colour palette, ~32x32 sprites,
   selective outlines, 4 reference sprites), learned from the game's
   `public/assets/neon` (project `dead-mall` in `projects.json`, now pointing at
@@ -124,21 +127,28 @@ push or merge without his say-so.
 
 ```
 AGENTS.md                 the manual (Codex reads it automatically)
-HANDOFF-CHATGPT.md        this file
-README.md / WORKFLOW.md / TOOLS.md   overview, the asset workflow, tool decisions
-forge.sh                  entry point (`./forge.sh <command>`)
-forge/cli.py              commands and the `make` pipeline
+README.md                 overview, setup and commands
+docs/                     everything else; docs/README.md is the index
+  HANDOFF-CHATGPT.md      this file
+  WORKFLOW.md, FIXER-WORKFLOW.md, TOOLS.md   asset workflows and tool decisions
+forge.sh                  entry point (`./forge.sh setup`, `./forge.sh <command>`)
+scripts/setup.sh          one-step setup behind `./forge.sh setup`
+requirements.txt / .lock  dependency ranges / exact tested versions
+ruff.toml                 lint rules CI enforces (bug classes only, not style)
+.github/workflows/        CI: pytest + ruff
+forge/cli.py              build_parser(), one cmd_<name> handler per command, and the `make` pipeline
 forge/artist.py           drafts, judge, combine, review rounds, GPT painting
 forge/routes.py           PixelLab / Retro Diffusion draft routes
 forge/aseprite.py         layered .aseprite, flatten back, open in Aseprite
 forge/editors.py          open in Aseprite/Piskel; import an edited document
 forge/lint.py             located problems + score (ported from Aseprite AI Artist)
 forge/qa.py, polish.py, cleanup.py, dsl.py, sprite.py   checks, cleanup, pixelize, renderer, sprite model
-forge/mcp_server.py       MCP tools
+forge/server.py           local editor + /api (loopback-only, JSON POSTs)
+forge/mcp_server.py       full MCP tools; readonly_mcp / authoring_mcp / workflow_mcp are the narrower connections
 forge/artist_guide.md     the drawing language and craft guide the artist reads
 profiles/                 style profiles (+ refs/)
-projects.json             registered game art folders (dead-mall)
+projects.json             registered game art folders (git-ignored)
 library/                  every result (git-ignored)
-editor/                   Piskel fork with the AI panel (own git repo; `npm run build`)
+editor/                   Piskel fork with the AI panel (submodule; built by setup)
 tests/                    pytest suite
 ```

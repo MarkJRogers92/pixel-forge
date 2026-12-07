@@ -125,7 +125,6 @@ def test_cancel_stops_only_its_real_local_process_group_before_busy_releases(job
 
 
 def test_cancel_kills_sigterm_ignoring_child_before_marking_cancelled(jobs, monkeypatch, tmp_path):
-    import os
     import subprocess
     import sys
     child_pid_file = tmp_path / 'child.pid'

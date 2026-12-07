@@ -14,8 +14,20 @@ fi
 
 echo "== Python environment ($PY)"
 [ -x .venv/bin/python ] || "$PY" -m venv .venv
-.venv/bin/python -m pip install -q --upgrade pip
-.venv/bin/python -m pip install -q -r requirements.lock
+# A venv made by uv (or with --without-pip) has no pip: use uv if it is
+# installed, otherwise bootstrap pip into the venv.
+if .venv/bin/python -m pip --version >/dev/null 2>&1; then
+  .venv/bin/python -m pip install -q --upgrade pip
+  .venv/bin/python -m pip install -q -r requirements.lock
+elif command -v uv >/dev/null; then
+  uv pip install -q --python .venv/bin/python -r requirements.lock
+elif .venv/bin/python -m ensurepip --upgrade >/dev/null 2>&1; then
+  .venv/bin/python -m pip install -q -r requirements.lock
+else
+  echo "The .venv has no pip, and neither uv nor ensurepip is available." >&2
+  echo "Install uv, or rename .venv and rerun ./forge.sh setup to recreate it." >&2
+  exit 1
+fi
 
 echo "== Editor"
 [ -f editor/package.json ] || git submodule update --init editor

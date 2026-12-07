@@ -31,20 +31,18 @@ Optional explicit flat-background keying is available. See
 
 ## Fresh clone setup
 
-Clone the editor submodule with the main repository, then install the local
-Python and browser-editor dependencies:
-
 ```bash
 git clone --recurse-submodules https://github.com/MarkJRogers92/pixel-forge.git
 cd pixel-forge
-python3.11 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-# Node.js 22.12 or newer
-(cd editor && PUPPETEER_SKIP_DOWNLOAD=true npm ci && npm run build)
-./forge.sh project add ./profiles/refs/dead-mall --id dead-mall --name "DEAD MALL"
+./forge.sh setup
 ./forge.sh serve
 ```
+
+`setup` needs Python 3.11+ and, for the browser editor, Node.js 22.12 or newer.
+It creates `.venv`, installs the exact tested versions from `requirements.lock`,
+builds the editor and registers the bundled DEAD MALL profile. Running it again is
+safe. After changing `requirements.txt`, regenerate the lock with
+`.venv/bin/python -m pip freeze > requirements.lock`.
 
 The project registration is local and ignored by Git. It lets browser Create
 use the included DEAD MALL profile and reference sprites; if the game assets are

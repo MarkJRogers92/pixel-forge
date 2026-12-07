@@ -1,5 +1,7 @@
-pillow>=12
-numpy>=2
-mcp>=2
+# Direct dependencies, capped at the next major version.
+# requirements.lock pins the exact tested set; install from it for a reproducible setup.
+pillow>=13,<14
+numpy>=2,<3
+mcp>=2,<3
 pydantic>=2,<3
 pytest

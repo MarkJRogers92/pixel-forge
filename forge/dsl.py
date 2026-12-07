@@ -14,6 +14,7 @@ per op (not raised) so they can be fed back to the artist.
 """
 from __future__ import annotations
 
+import itertools
 import math
 import random
 
@@ -115,7 +116,7 @@ def _poly_mask(points):
             if (y0 <= yc < y1) or (y1 <= yc < y0):
                 xs.append(x0 + (yc - y0) * (x1 - x0) / (y1 - y0))
         xs.sort()
-        for a, b in zip(xs[0::2], xs[1::2]):
+        for a, b in zip(xs[0::2], xs[1::2], strict=False):
             for x in range(int(round(a)), int(round(b))):
                 pts.add((x, y))
     for i in range(n):  # make edges inclusive
@@ -162,7 +163,7 @@ def op_poly(cv, op):
 def op_line(cv, op):
     key = cv.color(op.get("c"))
     pts = op.get("points") or [[op["x1"], op["y1"]], [op["x2"], op["y2"]]]
-    for a, b in zip(pts, pts[1:]):
+    for a, b in itertools.pairwise(pts):
         for x, y in _line_points(a[0], a[1], b[0], b[1]):
             cv.put(x, y, key)
 

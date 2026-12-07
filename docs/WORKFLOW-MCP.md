@@ -3,7 +3,7 @@
 Current live launch, activated after Mark explicitly approved the exact expansion:
 
 ```bash
-/Users/markrogers/code/pixel-forge/forge.sh mcp-workflow --enable-authoring --enable-workflow
+~/code/pixel-forge/forge.sh mcp-workflow --enable-authoring --enable-workflow
 ```
 
 Existing eight tools remain: `forge_status`, `forge_projects`,

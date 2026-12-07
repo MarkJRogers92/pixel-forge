@@ -102,7 +102,7 @@ def render_pixels(request, base: Image.Image | None):
 def exact_sprite(image: Image.Image) -> Sprite:
     """Preserve all RGBA bytes; legacy from_image thresholds alpha and has 62 keys."""
     colors = [tuple(c) for c in source_palette(image) if c != [0, 0, 0, 0]]
-    keys = dict(zip(colors, KEY_CHARS + "!?"))
+    keys = dict(zip(colors, KEY_CHARS + "!?", strict=False))
     grid = [[TRANSPARENT if image.getpixel((x, y)) == (0, 0, 0, 0)
              else keys[image.getpixel((x, y))] for x in range(image.width)] for y in range(image.height)]
     return Sprite(image.width, image.height, {keys[c]: to_hex(c) for c in colors}, grid)

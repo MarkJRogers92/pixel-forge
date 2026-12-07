@@ -163,7 +163,7 @@ def _write_preview(frames, durations, loop, path):
         header, _ = GifImagePlugin.getheader(indexed[0], info=info)
         for block in header:
             file.write(block)
-        for image, duration in zip(indexed, durations):
+        for image, duration in zip(indexed, durations, strict=True):
             for block in GifImagePlugin.getdata(image, duration=duration, disposal=2, transparency=0):
                 file.write(block)
         file.write(b';')
@@ -172,7 +172,7 @@ def _write_preview(frames, durations, loop, path):
     if (len(actual) != len(frames) or timing['durations_ms'] != durations
             or timing['gif_loop_count'] != loop):
         raise ValueError('GIF preview timing verification failed')
-    for expected, observed in zip(frames, actual):
+    for expected, observed in zip(frames, actual, strict=True):
         a, b = np.asarray(expected).copy(), np.asarray(observed).copy()
         a[a[..., 3] == 0] = 0
         b[b[..., 3] == 0] = 0

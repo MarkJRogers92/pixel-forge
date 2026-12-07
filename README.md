@@ -27,24 +27,22 @@ No API key or credits. Review playback, individual frames, transparency and QA
 locally; add `--project` for editable Aseprite. `--colors` uses a shared source
 palette, while `--profile dead-mall` deliberately maps to the game colors.
 Optional explicit flat-background keying is available. See
-[GIF-WORKFLOW.md](GIF-WORKFLOW.md) for the ChatGPT prompt, safe keying and limits.
+[docs/GIF-WORKFLOW.md](docs/GIF-WORKFLOW.md) for the ChatGPT prompt, safe keying and limits.
 
 ## Fresh clone setup
-
-Clone the editor submodule with the main repository, then install the local
-Python and browser-editor dependencies:
 
 ```bash
 git clone --recurse-submodules https://github.com/MarkJRogers92/pixel-forge.git
 cd pixel-forge
-python3.11 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements.txt
-# Node.js 22.12 or newer
-(cd editor && PUPPETEER_SKIP_DOWNLOAD=true npm ci && npm run build)
-./forge.sh project add ./profiles/refs/dead-mall --id dead-mall --name "DEAD MALL"
+./forge.sh setup
 ./forge.sh serve
 ```
+
+`setup` needs Python 3.11+ and, for the browser editor, Node.js 22.12 or newer.
+It creates `.venv`, installs the exact tested versions from `requirements.lock`,
+builds the editor and registers the bundled DEAD MALL profile. Running it again is
+safe. After changing `requirements.txt`, regenerate the lock with
+`.venv/bin/python -m pip freeze > requirements.lock`.
 
 The project registration is local and ignored by Git. It lets browser Create
 use the included DEAD MALL profile and reference sprites; if the game assets are
@@ -78,13 +76,13 @@ Use `--input reference.png` to reuse an image and skip GPT generation.
 Use `--ref approved.png` to attach an approved local image as guidance for NEW GPT art;
 the CLI and unrestricted MCP `forge_prepare` expose this as `reference_png`. These options
 are mutually exclusive. Restricted workflow MCP/HTTP/browser tools do not expose local image paths.
-See [FIXER-WORKFLOW.md](FIXER-WORKFLOW.md) for repair, Aseprite and connection details.
-For optional prompt guidance on clear silhouettes and restrained detail, see [PROMPT-BIBLE.md](PROMPT-BIBLE.md).
+See [docs/FIXER-WORKFLOW.md](docs/FIXER-WORKFLOW.md) for repair, Aseprite and connection details.
+For optional prompt guidance on clear silhouettes and restrained detail, see [docs/PROMPT-BIBLE.md](docs/PROMPT-BIBLE.md).
 The AI panel's Create tab uses this same workflow by default. Cancelling stops
 local work when possible, but cannot refund provider credits already spent.
 The older competing-drafts mode remains available. For an optional guided
 PixelLab style route and credential-free dry-run trial, see
-[PIXELLAB-STYLE.md](PIXELLAB-STYLE.md).
+[docs/PIXELLAB-STYLE.md](docs/PIXELLAB-STYLE.md).
 
 ## Existing automatic generator (for you, Claude Code, or Codex)
 
@@ -152,7 +150,7 @@ Pixel Forge now pulls in the other pixel-art tools instead of replacing them:
   `aseprite_dither`/`aseprite_quantize`): hand a sprite to the real Aseprite 1.3 engine
   for ordered/error-diffusion/threshold dithering onto an exact palette, colour
   quantization, and blend-mode compositing. Installed Aseprite is required; the exact
-  API used was reverse-engineered and is recorded in [ASEPRITE-NOTES.md](ASEPRITE-NOTES.md).
+  API used was reverse-engineered and is recorded in [docs/ASEPRITE-NOTES.md](docs/ASEPRITE-NOTES.md).
 
   ```bash
   ./forge.sh quantize sprite.png --colors 12 -o reduced.png
@@ -170,7 +168,7 @@ Pixel Forge now pulls in the other pixel-art tools instead of replacing them:
   palette. Keeps jump/recoil motion, source alpha, duplicates and frame order;
   exports a verified manifest/sheet and 1x/2x review sheets without Aseprite or a
   generator. Source hashes, shared transform and diagnostic warnings are saved
-  in `clip-report.json`. See [CLIP-WORKFLOW.md](CLIP-WORKFLOW.md).
+  in `clip-report.json`. See [docs/CLIP-WORKFLOW.md](docs/CLIP-WORKFLOW.md).
   ```bash
   ./forge.sh clip stance.png recoil.png recovery.png stance.png -o out/recoil --fps 12
   ./forge.sh clip f000.png f001.png f002.png -o out/recoil-small -W 64 -H 64 --profile dead-mall
@@ -210,7 +208,7 @@ Pixel Forge now pulls in the other pixel-art tools instead of replacing them:
 
   `--program` renders common artwork once and each listed frame independently on top of it;
   common details stay in every frame. A sprite program can also define reusable literal
-  `parts`; see [the authoring notes and example](PXL-IDEAS.md). To animate edits over an
+  `parts`; see [the authoring notes and example](docs/PXL-IDEAS.md). To animate edits over an
   approved PNG, pass `--base sprite.png` and set the program's `"base": "current"`.
   The base must have binary transparency (alpha 0 or 255), and its existing palette keys
   keep their colors; use a new key for added colors.
@@ -317,18 +315,18 @@ It exposes five tools: `forge_status`, `forge_projects`, `forge_project_assets`,
 `forge_library`, and `forge_preview`. It cannot generate, edit, export, register
 projects, launch editors, or read route credentials. Project reads are limited to
 the registered `dead-mall` art folder; library previews show the final `sprite.png`.
-See [READONLY-MCP.md](READONLY-MCP.md) for setup and the private tunnel approval boundary.
+See [docs/READONLY-MCP.md](docs/READONLY-MCP.md) for setup and the private tunnel approval boundary.
 
 For bounded direct drawing without model calls, `./forge.sh mcp-authoring` adds
 capabilities and two disabled write tools. Local authoring requires the explicit
 `--enable-authoring` launch flag. Each render or edit creates a new library item;
-source art is preserved. See [DIRECT-AUTHORING.md](DIRECT-AUTHORING.md) for the
+source art is preserved. See [docs/DIRECT-AUTHORING.md](docs/DIRECT-AUTHORING.md) for the
 strict JSON contract, fixture and the separate approval before remote write access.
 
 For the narrow asynchronous image workflow plus direct drawing, use
 `./forge.sh mcp-workflow --enable-authoring --enable-workflow`. It preserves
 the eight direct tools and adds preparation, optional Opus repair, progress,
-and Aseprite open/import. See [WORKFLOW-MCP.md](WORKFLOW-MCP.md) before updating
+and Aseprite open/import. See [docs/WORKFLOW-MCP.md](docs/WORKFLOW-MCP.md) before updating
 a persistent connection.
 
 ## Artists
@@ -353,7 +351,7 @@ forge/routes.py        PixelLab and Retro Diffusion draft routes
 forge/rd_fixer.py      free neural reconstruction with bounded, alpha-preserving uploads
 forge/fixer_workflow.py GPT reference → fixer → QA/review handoff; optional targeted repair
 forge/aseprite.py      layered .aseprite documents, flatten back, open in Aseprite (batch mode)
-forge/aseprite_ops.py  Aseprite-engine passes: dither, quantize, blend (see ASEPRITE-NOTES.md)
+forge/aseprite_ops.py  Aseprite-engine passes: dither, quantize, blend (see docs/ASEPRITE-NOTES.md)
 forge/animation.py     Aseprite-backed animation: frames + tag, sprite-sheet + GIF export
 forge/editors.py       open a result in Aseprite and/or Piskel; import an edited document
 forge/projects.py      pull art + learn style from existing project folders (read-only)
@@ -371,11 +369,11 @@ library/               every result with its programs, review notes and QA (git-
 
 ## Asset workflow
 The step-by-step process for new assets (checklist → GPT/fixer → Dot review →
-optional repair → Aseprite → final QA) is in `WORKFLOW.md`.
+optional repair → Aseprite → final QA) is in `docs/WORKFLOW.md`.
 In Claude Code, ask for a new asset or run `/pixel-asset` to follow it automatically.
 
 ## Tool decisions
-See `TOOLS.md` for what was adopted from the research handoffs, what was tested and rejected, and why.
+See `docs/TOOLS.md` for what was adopted from the research handoffs, what was tested and rejected, and why.
 
 ## Licences
 Piskel is Apache-2.0 (see `editor/LICENSE`). Your project art is only read, never
@@ -385,4 +383,4 @@ modified; reference copies go to `profiles/refs/`.
 
 Downloaded ChatGPT GIFs use the local importer and review workflow above.
 An optional GPT Image 2.6 API adapter is offline by default and requires explicit
-paid opt-in and GIF preview access. See [GIF-WORKFLOW.md](GIF-WORKFLOW.md).
+paid opt-in and GIF preview access. See [docs/GIF-WORKFLOW.md](docs/GIF-WORKFLOW.md).

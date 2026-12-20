@@ -9,3 +9,5 @@ editor/node_modules/
 editor/dest/
 .pytest_cache/
 artifacts/
+.swarm/
+opencode.jsonc
